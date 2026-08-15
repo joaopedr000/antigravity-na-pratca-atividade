@@ -1,12 +1,10 @@
 /**
  * ============================================================================
- * FINANCESVIBE - GERENCIADOR FINANCEIRO PESSOAL
- * Lógica de armazenamento em Array de Objetos JavaScript e Cálculo Automático
+ * FINANCESVIBE - LÓGICA DA APLICAÇÃO COM CHART.JS E ESTILO MINIMALISTA
  * ============================================================================
  */
 
-// 1. ARRAY DE OBJETOS JAVASCRIPT (Armazena todos os lançamentos)
-// Cada objeto possui: { id, desc, amount, type, category, date }
+// 1. ARRAY DE OBJETOS JAVASCRIPT
 let transactions = [
     {
         id: 1,
@@ -26,15 +24,34 @@ let transactions = [
     },
     {
         id: 3,
-        desc: "Conta de Luz e Internet",
-        amount: 280.50,
+        desc: "Aluguel e Condomínio",
+        amount: 1200.00,
         type: "expense",
         category: "Moradia",
+        date: "2026-08-05"
+    },
+    {
+        id: 4,
+        desc: "Gasolina Uber/Carro",
+        amount: 250.00,
+        type: "expense",
+        category: "Transporte",
         date: "2026-08-12"
+    },
+    {
+        id: 5,
+        desc: "Ingressos de Cinema",
+        amount: 90.00,
+        type: "expense",
+        category: "Lazer",
+        date: "2026-08-14"
     }
 ];
 
-// 2. REFERÊNCIAS DOS ELEMENTOS DO DOM (HTML)
+// Instância do Gráfico Chart.js
+let categoryChart = null;
+
+// 2. REFERÊNCIAS DOS ELEMENTOS DO DOM
 const form = document.getElementById("transaction-form");
 const descInput = document.getElementById("desc");
 const amountInput = document.getElementById("amount");
@@ -43,38 +60,38 @@ const categorySelect = document.getElementById("category");
 const categoryGroup = document.getElementById("category-group");
 const dateInput = document.getElementById("date");
 
-// Cards de Resumo Financeiro
 const totalBalanceEl = document.getElementById("total-balance");
 const totalIncomeEl = document.getElementById("total-income");
 const totalExpenseEl = document.getElementById("total-expense");
 
-// Elementos da Lista de Lançamentos
 const transactionsListEl = document.getElementById("transactions-list");
 const emptyStateEl = document.getElementById("empty-state");
 const countBadgeEl = document.getElementById("transaction-count");
 
-// Botão de Tema e Container de Toasts
 const themeToggleBtn = document.getElementById("theme-toggle");
 const toastContainer = document.getElementById("toast-container");
 
 // 3. INICIALIZAÇÃO DA APLICAÇÃO
 document.addEventListener("DOMContentLoaded", () => {
-    // Definir data padrão no input (Hoje)
+    // Definir data padrão no input (Data de hoje)
     const today = new Date().toISOString().split("T")[0];
     dateInput.value = today;
 
     // Inicializar Tema (Claro / Escuro)
     initTheme();
 
-    // Processar o Array de Objetos e atualizar a interface inicial
+    // Inicializar o Gráfico de Pizza/Donut
+    initChart();
+
+    // Atualizar UI Geral e Gráfico
     updateApp();
 
-    // Inicializar efeitos visuais (3D Tilt e Scroll-telling)
+    // Inicializar Efeitos (3D Tilt e Scroll-telling)
     init3DTilt();
     initScrollTelling();
 });
 
-// 4. MUDANÇA DINÂMICA DO TIPO DE LANÇAMENTO (Esconde Categoria em Receitas)
+// 4. MUDANÇA DINÂMICA DO TIPO (Esconde/Mostra Categoria)
 typeSelect.addEventListener("change", () => {
     if (typeSelect.value === "income") {
         categoryGroup.style.display = "none";
@@ -83,56 +100,151 @@ typeSelect.addEventListener("change", () => {
     }
 });
 
-// 5. CÁLCULO AUTOMÁTICO DOS TOTAIS A PARTIR DO ARRAY DE OBJETOS
-/**
- * Calcula o total de entradas, total de saídas e o saldo atual
- * percorrendo o array de objetos 'transactions'.
- * @returns {Object} { totalEntradas, totalSaidas, saldoAtual }
- */
+// 5. CÁLCULO DE TOTAIS
 function calculateTotals() {
-    // Filtrar e somar Entradas (Receitas)
     const totalEntradas = transactions
         .filter(item => item.type === "income")
-        .reduce((acumulador, item) => acumulador + item.amount, 0);
+        .reduce((sum, item) => sum + item.amount, 0);
 
-    // Filtrar e somar Saídas (Despesas)
     const totalSaidas = transactions
         .filter(item => item.type === "expense")
-        .reduce((acumulador, item) => acumulador + item.amount, 0);
+        .reduce((sum, item) => sum + item.amount, 0);
 
-    // Calcular Saldo Atual (Entradas - Saídas)
     const saldoAtual = totalEntradas - totalSaidas;
 
     return { totalEntradas, totalSaidas, saldoAtual };
 }
 
-// 6. ATUALIZAÇÃO GERAL DA INTERFACE (UI)
+// 6. CÁLCULO DE GASTOS POR CATEGORIA PARA O GRÁFICO
+function calculateExpensesByCategory() {
+    const categories = ["Alimentação", "Moradia", "Transporte", "Lazer", "Outros"];
+    const totals = categories.map(cat => {
+        return transactions
+            .filter(item => item.type === "expense" && item.category === cat)
+            .reduce((sum, item) => sum + item.amount, 0);
+    });
+
+    return { categories, totals };
+}
+
+// 7. INICIALIZAÇÃO DO GRÁFICO (CHART.JS)
+function initChart() {
+    const ctx = document.getElementById("categoryChart").getContext("2d");
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+    categoryChart = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+            labels: ["Alimentação", "Moradia", "Transporte", "Lazer", "Outros"],
+            datasets: [{
+                data: [0, 0, 0, 0, 0],
+                backgroundColor: [
+                    "#18181b", // Alimentação - Preto Grafite
+                    "#52525b", // Moradia - Cinza Escuro
+                    "#71717a", // Transporte - Cinza Médio
+                    "#a1a1aa", // Lazer - Cinza Claro
+                    "#d4d4d8"  // Outros - Cinza Suave
+                ],
+                borderWidth: 2,
+                borderColor: isDark ? "#18181b" : "#ffffff",
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        color: isDark ? "#a1a1aa" : "#52525b",
+                        font: {
+                            family: "Plus Jakarta Sans",
+                            size: 11,
+                            weight: "600"
+                        },
+                        padding: 14,
+                        usePointStyle: true,
+                        pointStyle: "circle"
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const value = context.raw || 0;
+                            return ` ${context.label}: R$ ${value.toFixed(2).replace('.', ',')}`;
+                        }
+                    }
+                }
+            },
+            cutout: "70%"
+        }
+    });
+}
+
+// 8. ATUALIZAÇÃO DO GRÁFICO REATIVO
+function updateChart() {
+    if (!categoryChart) return;
+
+    const { categories, totals } = calculateExpensesByCategory();
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+    // Atualizar dados
+    categoryChart.data.labels = categories;
+    categoryChart.data.datasets[0].data = totals;
+    categoryChart.data.datasets[0].borderColor = isDark ? "#18181b" : "#ffffff";
+    
+    // Atualizar cores da legenda de acordo com o tema
+    categoryChart.options.plugins.legend.labels.color = isDark ? "#a1a1aa" : "#52525b";
+
+    // Atualizar cores das fatias no Dark Mode
+    if (isDark) {
+        categoryChart.data.datasets[0].backgroundColor = [
+            "#f4f4f6",
+            "#d4d4d8",
+            "#a1a1aa",
+            "#71717a",
+            "#52525b"
+        ];
+    } else {
+        categoryChart.data.datasets[0].backgroundColor = [
+            "#18181b",
+            "#52525b",
+            "#71717a",
+            "#a1a1aa",
+            "#d4d4d8"
+        ];
+    }
+
+    categoryChart.update();
+}
+
+// 9. ATUALIZAÇÃO GERAL DA APLICAÇÃO
 function updateApp() {
-    // A) Executar cálculo automático a partir do Array de Objetos
     const { totalEntradas, totalSaidas, saldoAtual } = calculateTotals();
 
-    // B) Atualizar os valores formatados nos Cards de Resumo
+    // Atualizar valores nos Cards
     totalBalanceEl.textContent = formatCurrency(saldoAtual);
     totalIncomeEl.textContent = `+ ${formatCurrency(totalEntradas)}`;
     totalExpenseEl.textContent = `- ${formatCurrency(totalSaidas)}`;
 
-    // Destacar o valor em vermelho caso o saldo fique negativo
     if (saldoAtual < 0) {
         totalBalanceEl.style.color = "var(--color-expense)";
     } else {
         totalBalanceEl.style.color = "var(--text-primary)";
     }
 
-    // C) Renderizar a Lista de Lançamentos
+    // Renderizar Lista
     renderTransactionsList();
+
+    // Atualizar Gráfico de Pizza
+    updateChart();
 }
 
-// 7. RENDERIZAÇÃO DA LISTA DE LANÇAMENTOS DO ARRAY DE OBJETOS
+// 10. RENDERIZAÇÃO DA LISTA DE LANÇAMENTOS
 function renderTransactionsList() {
-    // Limpar elementos anteriores da lista
     transactionsListEl.innerHTML = "";
 
-    // Se o Array de Objetos estiver vazio
     if (transactions.length === 0) {
         emptyStateEl.style.display = "flex";
         transactionsListEl.style.display = "none";
@@ -140,12 +252,10 @@ function renderTransactionsList() {
         return;
     }
 
-    // Se houver objetos no Array
     emptyStateEl.style.display = "none";
     transactionsListEl.style.display = "flex";
     countBadgeEl.textContent = `${transactions.length} ${transactions.length === 1 ? 'item' : 'itens'}`;
 
-    // Percorrer cada objeto do Array de Objetos e renderizar no DOM
     transactions.forEach(item => {
         const li = document.createElement("li");
         li.className = "transaction-item";
@@ -158,7 +268,7 @@ function renderTransactionsList() {
         li.innerHTML = `
             <div class="item-left">
                 <div class="item-icon ${isIncome ? 'income' : 'expense'}">
-                    ${isIncome ? '⬆️' : '⬇️'}
+                    ${isIncome ? '⬆' : '⬇'}
                 </div>
                 <div class="item-info">
                     <span class="item-desc">${escapeHTML(item.desc)}</span>
@@ -184,7 +294,7 @@ function renderTransactionsList() {
     });
 }
 
-// 8. CADASTRO DE NOVO LANÇAMENTO (Insere Objeto no Array)
+// 11. SUBMISSÃO DO FORMULÁRIO
 form.addEventListener("submit", (e) => {
     e.preventDefault();
 
@@ -194,15 +304,13 @@ form.addEventListener("submit", (e) => {
     const category = type === "income" ? "Receita" : categorySelect.value;
     const date = dateInput.value;
 
-    // Validação básica dos dados inseridos
     if (!desc || isNaN(amount) || amount <= 0 || !date) {
-        showToast("Por favor, preencha todos os campos corretamente.", "danger");
+        showToast("Preencha os campos corretamente.", "danger");
         return;
     }
 
-    // Criar o novo Objeto JavaScript
     const newTransaction = {
-        id: Date.now(), // ID único gerado a partir do timestamp atual
+        id: Date.now(),
         desc,
         amount,
         type,
@@ -210,42 +318,32 @@ form.addEventListener("submit", (e) => {
         date
     };
 
-    // Adicionar o Objeto ao início do Array
     transactions.unshift(newTransaction);
-
-    // Atualizar a interface e recalcular totais automaticamente
     updateApp();
 
-    // Limpar inputs do formulário
     descInput.value = "";
     amountInput.value = "";
     descInput.focus();
 
-    // Notificação Toast
-    showToast("Lançamento adicionado e valores recalculados! ✨", "success");
+    showToast("Lançamento adicionado e gráfico atualizado! 📊", "success");
 });
 
-// 9. EXCLUSÃO DE LANÇAMENTO (Remove Objeto do Array)
+// 12. REMOÇÃO DE TRANSAÇÃO
 function deleteTransaction(id) {
     const itemEl = document.querySelector(`.transaction-item[data-id="${id}"]`);
 
     if (itemEl) {
-        // Animação visual de saída
         itemEl.classList.add("slide-out");
 
         setTimeout(() => {
-            // Filtrar o Array de Objetos removendo o objeto correspondente ao ID
             transactions = transactions.filter(item => item.id !== id);
-
-            // Recalcular totais e atualizar a tela
             updateApp();
-
-            showToast("Lançamento removido com sucesso.", "info");
-        }, 300);
+            showToast("Lançamento removido.", "info");
+        }, 250);
     }
 }
 
-// 10. MODO ESCURO / CLARO
+// 13. MODO ESCURO E CLARO
 function initTheme() {
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const initialTheme = prefersDark ? "dark" : "light";
@@ -257,11 +355,12 @@ function initTheme() {
         const newTheme = currentTheme === "dark" ? "light" : "dark";
         
         document.documentElement.setAttribute("data-theme", newTheme);
+        updateChart(); // Atualiza gráfico para combinar com o novo tema
         showToast(`Modo ${newTheme === 'dark' ? 'Escuro' : 'Claro'} ativado!`, "info");
     });
 }
 
-// 11. EFEITO 3D TILT NOS CARDS DE RESUMO
+// 14. EFEITO 3D TILT
 function init3DTilt() {
     const tiltCards = document.querySelectorAll("[data-tilt]");
 
@@ -274,19 +373,19 @@ function init3DTilt() {
             const centerX = rect.width / 2;
             const centerY = rect.height / 2;
 
-            const rotateX = ((y - centerY) / centerY) * -10;
-            const rotateY = ((x - centerX) / centerX) * 10;
+            const rotateX = ((y - centerY) / centerY) * -6;
+            const rotateY = ((x - centerX) / centerX) * 6;
 
-            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(8px)`;
+            card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
         });
 
         card.addEventListener("mouseleave", () => {
-            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)`;
+            card.style.transform = `perspective(800px) rotateX(0deg) rotateY(0deg)`;
         });
     });
 }
 
-// 12. ANIMAÇÃO SCROLL-TELLING
+// 15. SCROLL-TELLING
 function initScrollTelling() {
     const revealElements = document.querySelectorAll(".scroll-reveal");
 
@@ -297,13 +396,13 @@ function initScrollTelling() {
             }
         });
     }, {
-        threshold: 0.15
+        threshold: 0.1
     });
 
     revealElements.forEach(el => observer.observe(el));
 }
 
-// 13. HELPERS DE FORMATAÇÃO
+// 16. HELPERS
 function formatCurrency(value) {
     return new Intl.NumberFormat("pt-BR", {
         style: "currency",
@@ -339,7 +438,7 @@ function showToast(message, type = "info") {
     setTimeout(() => {
         toast.style.opacity = "0";
         toast.style.transform = "translateY(-10px)";
-        toast.style.transition = "all 0.3s ease";
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
+        toast.style.transition = "all 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+    }, 2500);
 }

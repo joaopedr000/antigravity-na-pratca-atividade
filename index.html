@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FinancesVibe | Gerenciamento Financeiro Pessoal</title>
-    <meta name="description" content="Aplicativo de gerenciamento financeiro pessoal com design moderno, modo escuro, animações e controle total de receitas e despesas.">
+    <meta name="description" content="Aplicativo de gerenciamento financeiro pessoal minimalista com gráficos interativos e controle total de receitas e despesas.">
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Estilos Principais -->
     <link rel="stylesheet" href="style.css">
 </head>
@@ -16,24 +18,24 @@
     <!-- Notificações Toast para Microinterações -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <!-- Header Principal -->
+    <!-- Header Principal Minimalista (Cinza Claro & Preto) -->
     <header class="app-header">
         <div class="header-container">
             <div class="brand">
-                <div class="brand-icon-3d">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <div class="brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="1" x2="12" y2="23"></line>
                         <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                     </svg>
                 </div>
                 <div class="brand-text">
                     <h1>Finances<span>Vibe</span></h1>
-                    <p>Gerenciador Financeiro Pessoal</p>
+                    <p>Controle Financeiro Minimalista</p>
                 </div>
             </div>
 
             <div class="header-actions">
-                <!-- Botão de Alternância de Tema (Modo Claro / Modo Escuro) -->
+                <!-- Botão de Alternância de Tema -->
                 <button id="theme-toggle" class="theme-toggle-btn" aria-label="Alternar tema de cores" title="Alternar Modo Claro/Escuro">
                     <span class="theme-icon sun-icon">☀️</span>
                     <span class="theme-icon moon-icon">🌙</span>
@@ -45,15 +47,14 @@
     <!-- Conteúdo Principal / Dashboard -->
     <main class="dashboard-container">
         
-        <!-- SEÇÃO 1: Cards de Resumo Financeiro (Com efeito 3D Tilt) -->
+        <!-- SEÇÃO 1: Cards de Resumo Financeiro -->
         <section class="summary-section" aria-label="Resumo financeiro">
             <!-- Card 1: Saldo Total -->
-            <article class="summary-card tilt-card balance-card" data-tilt>
-                <div class="card-glow"></div>
+            <article class="summary-card balance-card" data-tilt>
                 <div class="card-header">
                     <span class="card-title">Saldo Total</span>
                     <div class="card-icon balance-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                             <line x1="2" y1="10" x2="22" y2="10"></line>
                         </svg>
@@ -61,17 +62,16 @@
                 </div>
                 <div class="card-value" id="total-balance">R$ 0,00</div>
                 <div class="card-footer">
-                    <span class="badge balance-badge">Balanço Atual</span>
+                    <span class="badge balance-badge">Balanço Geral</span>
                 </div>
             </article>
 
             <!-- Card 2: Total de Entradas -->
-            <article class="summary-card tilt-card income-card" data-tilt>
-                <div class="card-glow"></div>
+            <article class="summary-card income-card" data-tilt>
                 <div class="card-header">
                     <span class="card-title">Receitas (Entradas)</span>
                     <div class="card-icon income-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="12" y1="19" x2="12" y2="5"></line>
                             <polyline points="5 12 12 5 19 12"></polyline>
                         </svg>
@@ -79,17 +79,16 @@
                 </div>
                 <div class="card-value income-text" id="total-income">+ R$ 0,00</div>
                 <div class="card-footer">
-                    <span class="badge income-badge">Entradas acumuladas</span>
+                    <span class="badge income-badge">Entradas</span>
                 </div>
             </article>
 
             <!-- Card 3: Total de Saídas -->
-            <article class="summary-card tilt-card expense-card" data-tilt>
-                <div class="card-glow"></div>
+            <article class="summary-card expense-card" data-tilt>
                 <div class="card-header">
                     <span class="card-title">Despesas (Saídas)</span>
                     <div class="card-icon expense-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <polyline points="19 12 12 19 5 12"></polyline>
                         </svg>
@@ -97,26 +96,26 @@
                 </div>
                 <div class="card-value expense-text" id="total-expense">- R$ 0,00</div>
                 <div class="card-footer">
-                    <span class="badge expense-badge">Gastos acumulados</span>
+                    <span class="badge expense-badge">Saídas</span>
                 </div>
             </article>
         </section>
 
-        <!-- SEÇÃO 2: Grid Principal (Formulário e Lista de Lançamentos) -->
+        <!-- SEÇÃO 2: Grid Principal (Formulário & Gráficos Interativos) -->
         <section class="main-grid">
             
             <!-- Formulário de Cadastro de Lançamentos -->
             <div class="grid-card form-card">
                 <div class="card-section-header">
                     <h2>Novo Lançamento</h2>
-                    <p>Cadastre uma receita ou despesa no sistema</p>
+                    <p>Adicione receitas ou despesas com facilidade</p>
                 </div>
 
                 <form id="transaction-form" class="transaction-form" novalidate>
                     <!-- Campo: Descrição -->
                     <div class="form-group">
                         <label for="desc">Descrição</label>
-                        <input type="text" id="desc" name="desc" placeholder="Ex: Salário, Supermercado, Aluguel..." required>
+                        <input type="text" id="desc" name="desc" placeholder="Ex: Salário, Aluguel, Supermercado..." required>
                     </div>
 
                     <!-- Linha Dupla: Valor e Tipo -->
@@ -154,34 +153,48 @@
                         </div>
                     </div>
 
-                    <!-- Botão de Envio com Efeito Glow/Microinterações -->
+                    <!-- Botão de Envio Minimalista -->
                     <button type="submit" id="btn-submit" class="btn-primary">
                         <span class="btn-text">Cadastrar Lançamento</span>
-                        <span class="btn-icon">✨</span>
                     </button>
                 </form>
             </div>
 
-            <!-- Lista de Lançamentos e Filtros (Scroll-telling Target) -->
-            <div class="grid-card history-card scroll-reveal" id="history-section">
-                <div class="card-section-header history-header">
-                    <div>
-                        <h2>Histórico de Lançamentos</h2>
-                        <p>Acompanhe suas movimentações cadastradas</p>
-                    </div>
-                    <span id="transaction-count" class="count-badge">0 itens</span>
+            <!-- SEÇÃO DE GRÁFICOS INTERATIVOS -->
+            <div class="grid-card charts-card">
+                <div class="card-section-header">
+                    <h2>Análise Visual dos Gastos</h2>
+                    <p>Distribuição de despesas por categoria</p>
                 </div>
 
-                <!-- Tabela / Lista de Transações -->
-                <div class="transactions-container">
-                    <ul id="transactions-list" class="transactions-list">
-                        <!-- Itens renderizados dinamicamente via JS -->
-                    </ul>
-                    <div id="empty-state" class="empty-state">
-                        <div class="empty-icon">💸</div>
-                        <p class="empty-title">Nenhum lançamento cadastrado</p>
-                        <p class="empty-subtitle">Preencha o formulário para adicionar sua primeira movimentação.</p>
+                <div class="charts-wrapper">
+                    <!-- Gráfico de Pizza / Donut -->
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: Histórico de Lançamentos -->
+        <section class="grid-card history-card scroll-reveal" id="history-section">
+            <div class="card-section-header history-header">
+                <div>
+                    <h2>Histórico de Movimentações</h2>
+                    <p>Lista completa de todos os registros</p>
+                </div>
+                <span id="transaction-count" class="count-badge">0 itens</span>
+            </div>
+
+            <!-- Tabela / Lista de Transações -->
+            <div class="transactions-container">
+                <ul id="transactions-list" class="transactions-list">
+                    <!-- Itens renderizados dinamicamente via JS -->
+                </ul>
+                <div id="empty-state" class="empty-state">
+                    <div class="empty-icon">📊</div>
+                    <p class="empty-title">Nenhum lançamento cadastrado</p>
+                    <p class="empty-subtitle">Preencha o formulário para visualizar suas movimentações e gráficos.</p>
                 </div>
             </div>
         </section>
@@ -190,7 +203,7 @@
 
     <!-- Footer da Aplicação -->
     <footer class="app-footer">
-        <p>© 2026 FinancesVibe — Atividade Acadêmica de Vibecoding</p>
+        <p>© 2026 FinancesVibe — Design Minimalista em Cinza & Preto</p>
     </footer>
 
     <!-- Scripts JavaScript -->
